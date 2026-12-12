@@ -3,6 +3,8 @@ public class SteeringTest {
     static void check(boolean ok,String message){if(!ok)throw new AssertionError(message);}
     static int twist(Steering s,double degrees){double half=Math.toRadians(degrees)/2;return s.update(0,0,Math.sin(half),Math.cos(half));}
     public static void main(String[] args){
+        check(Steering.clampFullLock(-1)==15 && Steering.clampFullLock(1000)==75,"safe persisted angle bounds");
+        check(Steering.clampFullLock(47)==47,"restore saved angle");
         check(Steering.mapDegrees(0,35)==0,"neutral");
         check(Steering.mapDegrees(2,35)==0 && Steering.mapDegrees(-2,35)==0,"dead zone");
         check(Steering.mapDegrees(-35,35)==127 && Steering.mapDegrees(35,35)==-127,"direction and full lock");

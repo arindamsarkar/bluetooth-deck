@@ -21,6 +21,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     private Vibrator vibrator;
     private SensorManager sensors;
     private Sensor rotationSensor;
+    private static final String STEERING_LOCK_KEY = "steering_full_lock_degrees";
     private final Steering steering=new Steering();
     private boolean gyroEnabled, sensorActive, gamepadMode;
     private int gyroX;
@@ -131,13 +132,24 @@ public class MainActivity extends Activity implements SensorEventListener {
             });
             LinearLayout gyroOptions=row(body);
             button(gyroOptions,"Calibrate",()->{ if(gyroEnabled){steering.reset();gyroX=0;pad();gyroStatus.setText("Hold phone centered…");} });
-            TextView lockLabel=text(body,"Steering sensitivity: full lock at 35°",12);
-            SeekBar lock=new SeekBar(this);lock.setMax(60);lock.setProgress(20);lock.setContentDescription("Full steering lock angle");body.addView(lock);
+            SharedPreferences prefs=getPreferences(MODE_PRIVATE);
+            int savedLock=Steering.clampFullLock(prefs.getInt(STEERING_LOCK_KEY,Steering.DEFAULT_FULL_LOCK));
+            steering.setFullLock(savedLock);
+            TextView lockLabel=text(body,"Steering sensitivity: full lock at "+savedLock+"°",12);
+            SeekBar lock=new SeekBar(this);
+            lock.setMax(Steering.MAX_FULL_LOCK-Steering.MIN_FULL_LOCK);
+            lock.setProgress(savedLock-Steering.MIN_FULL_LOCK);
+            lock.setContentDescription("Full steering lock angle");
+            body.addView(lock);
             lock.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
-                public void onProgressChanged(SeekBar bar,int value,boolean user){steering.setFullLock(value+15);lockLabel.setText("Steering sensitivity: full lock at "+(value+15)+"°");}
+                public void onProgressChanged(SeekBar bar,int value,boolean user){
+                    int angle=value+Steering.MIN_FULL_LOCK;
+                    steering.setFullLock(angle);
+                    lockLabel.setText("Steering sensitivity: full lock at "+angle+"°");
+                    if(user) prefs.edit().putInt(STEERING_LOCK_KEY,angle).apply();
+                }
                 public void onStartTrackingTouch(SeekBar bar){} public void onStopTrackingTouch(SeekBar bar){}
             });
-            steering.setFullLock(35);
             LinearLayout shoulders=row(body);
             hold(shoulders,"L1",4); trigger(shoulders,"L2",true);trigger(shoulders,"R2",false);hold(shoulders,"R1",5);
             LinearLayout sticks=row(body);

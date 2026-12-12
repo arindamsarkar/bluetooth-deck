@@ -5,10 +5,14 @@ public final class Steering {
     private double bx,by,bz,bw;
     private boolean calibrated;
     private double filtered;
-    private int fullLock=35;
+    public static final int DEFAULT_FULL_LOCK = 35;
+    public static final int MIN_FULL_LOCK = 15;
+    public static final int MAX_FULL_LOCK = 75;
+    private int fullLock=DEFAULT_FULL_LOCK;
     public void reset() { calibrated=false; filtered=0; }
     public boolean isCalibrated() { return calibrated; }
-    public void setFullLock(int degrees) { fullLock=Math.max(15,Math.min(75,degrees)); }
+    public static int clampFullLock(int degrees) { return Math.max(MIN_FULL_LOCK,Math.min(MAX_FULL_LOCK,degrees)); }
+    public void setFullLock(int degrees) { fullLock=clampFullLock(degrees); }
     public int update(double x,double y,double z,double w) {
         double norm=Math.sqrt(x*x+y*y+z*z+w*w);
         if(!Double.isFinite(norm) || norm<1e-8) { reset(); return 0; }
@@ -30,7 +34,7 @@ public final class Steering {
         if(!Double.isFinite(degrees)) return 0;
         double magnitude=Math.abs(degrees);
         if(magnitude<=2) return 0;
-        double scale=Math.max(15,Math.min(75,fullLock))-2;
+        double scale=clampFullLock(fullLock)-2;
         // Clockwise wheel turn -> positive HID X (right).
         return (int)Math.round(-Math.signum(degrees)*Math.min(1,(magnitude-2)/scale)*127);
     }

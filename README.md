@@ -1,10 +1,20 @@
-# Bluetooth Deck — Android prototype v0.2
+# Bluetooth Deck
+
+Use an Android 9+ phone as a Bluetooth HID keyboard, touchpad, or generic gamepad with optional gyro steering.
 
 An Android 9+ source project for a Bluetooth keyboard, touchpad/mouse, and generic HID gamepad. No PC receiver is required for the direct HID mode. A phone with Bluetooth HID Device profile support is required; Android version alone does not guarantee OEM support.
 
-## Status
+## Quick start
 
-Source prototype, not a tested or installable release. HID descriptor input/output lengths and manifest XML passed local Python checks. Java serialization tests are supplied but could not be run because javac is unavailable. Android compilation, pairing, multi-touch behavior, game compatibility, and actual haptics have not been verified on hardware. No APK was built in the authoring environment because Android SDK, Gradle, and javac were unavailable.
+Open [Actions → Build Android APK](https://github.com/arindamsarkar/bluetooth-deck/actions/workflows/android.yml), select a successful run, and download and unzip the `BluetoothDeck-debug-apk` artifact. You may need to sign in to GitHub. Install the APK on an Android phone you control, then follow the pairing steps below. Debug APKs are not store releases. Bluetooth HID support depends on the phone, and PC/game compatibility, haptics, and pairing still need hardware testing.
+
+## Gyro steering
+
+1. Open **Gamepad**, enable **Gyro steering**, and hold the phone in your neutral driving position.
+2. Tap **Calibrate** if the center shifts. Turn the phone like a steering wheel to control the left stick's horizontal axis.
+3. Adjust the **full steering lock angle**. Smaller angles are more sensitive. The selected 15°–75° angle is saved on the phone, while steering itself starts off and recalibrates when enabled.
+
+A supported gyroscope is required. The left stick remains available with gyro off. On Windows, check the axis in `joy.cpl` before trying a game.
 
 ## Included
 
@@ -26,7 +36,7 @@ Keep the app visible and the phone awake. Android can unregister a HID app when 
 3. Let Android Studio sync dependencies, then use Build → Build App Bundle(s) / APK(s) → Build APK(s).
 4. Install `app/build/outputs/apk/debug/app-debug.apk` on your phone.
 
-Alternatively install Gradle 8.9 and run `gradle :app:assembleDebug`. The supplied GitHub Actions workflow also builds a debug APK after you upload the project to your own repository. That workflow has not been run here. Debug APKs are for development, not Play Store publishing.
+Alternatively install Gradle 8.9 and run `gradle :app:assembleDebug`. The GitHub Actions workflow checks HID report encoding and steering math, then builds a debug APK. Debug APKs are for development, not Play Store publishing.
 
 ## Pair and test
 
@@ -53,6 +63,10 @@ For the next stage, target Windows 10/11 first:
 - Companion receives rumble from supported PC games and sends intensity/duration commands back to the phone, with duration bounds and an off switch.
 - Phone renders that rumble using its available vibrator hardware. It cannot produce physical adaptive trigger resistance or guarantee two independent actuator channels.
 - Treat DualSense emulation as a separate compatibility project requiring protocol implementation and game-specific hardware testing. Do not advertise PS5 console support.
+
+## License
+
+[MIT](LICENSE). Hardware and operating-system compatibility is not covered by the license.
 
 ## Local protocol checks
 
